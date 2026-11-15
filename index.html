@@ -119,7 +119,7 @@ body::before {
   text-decoration: none;
   font-size: 1.05rem;
 }
-.links a:hover, .links a:focus-visible, .links li.top a {
+.links a:hover, .links a:focus-visible {
   background: color-mix(in srgb, var(--c) 22%, transparent);
   outline: none;
 }
@@ -146,7 +146,6 @@ body::before {
   background: #1b1e27;
   padding: 2px;
 }
-#empty { color: var(--dim); font-size: 1.1rem; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -160,14 +159,13 @@ body::before {
     </div>
   </header>
   <div class="bar">
-    <input id="search" type="search" placeholder="type to filter, enter to open" autocomplete="off" autofocus aria-label="filter links">
+    <input id="search" type="search" placeholder="search the web" autocomplete="off" autofocus aria-label="search the web">
     <div id="weather" class="weather" hidden>
       <div id="wtemp" class="wtemp"></div>
       <div><div id="wcond" class="wcond"></div><div id="wrange" class="wrange"></div></div>
     </div>
   </div>
   <div id="groups" class="groups"></div>
-  <p id="empty" hidden></p>
 </main>
 
 <script>
@@ -175,15 +173,15 @@ body::before {
 // Each link is [label, url]. Each group has its own accent color.
 const GROUPS = [
   { name: "school", color: "#f5b94a", links: [
-    ["gmail", "https://mail.google.com/", "email inbox"],
-    ["google drive", "https://drive.google.com/", "drive files"],
-    ["calendar", "https://calendar.google.com/", "schedule events"],
-    ["canvas", "https://ncssm.instructure.com/", "classes assignments"],
-    ["blackbaud", "https://ncssm.myschoolapp.com/app/", "grades progress"],
-    ["desmos", "https://www.desmos.com/calculator/", "graphing calculator"],
-    ["dictionary", "https://dictionary.com/", "words definitions"],
-    ["thesaurus", "https://thesaurus.com/", "words synonyms"],
-    ["periodic", "https://ptable.com/", "element chemical"],
+    ["gmail", "https://mail.google.com/"],
+    ["google drive", "https://drive.google.com/"],
+    ["calendar", "https://calendar.google.com/"],
+    ["canvas", "https://ncssm.instructure.com/"],
+    ["blackbaud", "https://ncssm.myschoolapp.com/app/"],
+    ["desmos", "https://www.desmos.com/calculator/"],
+    ["dictionary", "https://dictionary.com/"],
+    ["thesaurus", "https://thesaurus.com/"],
+    ["periodic", "https://ptable.com/"],
   ]},
   { name: "personal", color: "#5fd0e6", links: [
     ["youtube", "https://youtube.com/"],
@@ -194,13 +192,12 @@ const GROUPS = [
 ];
 // Weather location (coordinates) and unit: "fahrenheit" or "celsius".
 const WEATHER = { lat: 35.745, lon: -81.685, unit: "fahrenheit" };
-// Each link is [label, url, optional extra search keywords].
+// Search engine used by the search box (the query is appended to this URL).
+const SEARCH_URL = "https://www.google.com/search?q=";
 // ---- end of editable section ----
 
 const groupsEl = document.getElementById("groups");
 const search = document.getElementById("search");
-const emptyEl = document.getElementById("empty");
-const items = [];
 
 for (const g of GROUPS) {
   const section = document.createElement("section");
@@ -210,7 +207,7 @@ for (const g of GROUPS) {
   h2.textContent = g.name;
   const ul = document.createElement("ul");
   ul.className = "links";
-  for (const [label, url, keywords = ""] of g.links) {
+  for (const [label, url] of g.links) {
     const host = new URL(url).hostname;
     const li = document.createElement("li");
     const a = document.createElement("a");
@@ -228,51 +225,19 @@ for (const g of GROUPS) {
     a.append(ico, span);
     li.append(a);
     ul.append(li);
-    items.push({ li, a, section, text: (label + " " + host + " " + keywords).toLowerCase() });
   }
   section.append(h2, ul);
   groupsEl.append(section);
 }
 
-let sel = -1;
-function visibleItems() { return items.filter(i => !i.li.hidden); }
-
-function mark() {
-  for (const i of items) i.li.classList.remove("top");
-  const cur = visibleItems()[sel];
-  if (cur) { cur.li.classList.add("top"); cur.a.scrollIntoView({ block: "nearest" }); }
-}
-
-function filter() {
-  const q = search.value.trim().toLowerCase();
-  for (const i of items) i.li.hidden = q !== "" && !i.text.includes(q);
-  for (const s of groupsEl.children) {
-    s.hidden = !items.some(i => i.section === s && !i.li.hidden);
-  }
-  sel = q ? 0 : -1;
-  mark();
-  emptyEl.hidden = !(q && !visibleItems().length);
-  emptyEl.textContent = "no links match \u201c" + search.value.trim() + "\u201d. press enter to search the web.";
-}
-
-search.addEventListener("input", filter);
 search.addEventListener("keydown", e => {
-  const vis = visibleItems();
-  if (e.key === "Escape") { search.value = ""; filter(); return; }
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    e.preventDefault();
-    if (!vis.length) return;
-    sel = e.key === "ArrowDown" ? (sel + 1) % vis.length : (sel <= 0 ? vis.length - 1 : sel - 1);
-    mark();
-    return;
-  }
+  if (e.key === "Escape") { search.value = ""; search.blur(); return; }
   if (e.key !== "Enter") return;
   const q = search.value.trim();
-  if (vis[sel]) location.href = vis[sel].a.href;
-  else if (q) location.href = "https://www.google.com/search?q=" + encodeURIComponent(q);
+  if (q) location.href = SEARCH_URL + encodeURIComponent(q);
 });
 
-// start typing anywhere to focus the filter box
+// start typing anywhere to focus the search box
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
   if (document.activeElement !== search) search.focus();
