@@ -10,10 +10,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root {
-  --ink: #f2f0ea;
-  --dim: #a9acb5;
-  --panel: rgba(10, 12, 18, .62);
-  --line: rgba(255, 255, 255, .12);
+  /* Everforest dark, soft */
+  --bg-dim: #293136;
+  --bg0: #333c43;
+  --bg1: #3a464c;
+  --fg: #d3c6aa;
+  --grey2: #9da9a0;
+  --yellow: #dbbc7f;
+  --green: #a7c080;
+  --aqua: #83c092;
+  --blue: #7fbbb3;
+
+  --ink: var(--fg);
+  --dim: var(--grey2);
+  --panel: rgba(51, 60, 67, .78);
+  --line: rgba(211, 198, 170, .14);
 }
 * { box-sizing: border-box; }
 body {
@@ -21,14 +32,14 @@ body {
   min-height: 100vh;
   font-family: "Bricolage Grotesque", system-ui, sans-serif;
   color: var(--ink);
-  background: #000 url("https://images.unsplash.com/photo-1541681142377-e350759029d0?q=80&w=2670&auto=format&fit=crop") center / cover fixed no-repeat;
+  background: var(--bg-dim) url("wallpaper.jpg") center / cover fixed no-repeat;
 }
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(rgba(5, 6, 10, .5), rgba(5, 6, 10, .82));
+  background: linear-gradient(rgba(41, 49, 54, .6), rgba(41, 49, 54, .82));
 }
 .page { max-width: 1100px; margin: 0 auto; padding: clamp(1.25rem, 4vw, 3rem); }
 .title {
@@ -36,6 +47,7 @@ body::before {
   font-weight: 800;
   letter-spacing: -.04em;
   line-height: .9;
+  color: var(--green);
   margin: 1.5rem 0 1.5rem;
 }
 .top {
@@ -72,10 +84,10 @@ body::before {
   background: var(--panel);
   backdrop-filter: blur(14px);
   border: 1px solid var(--line);
-  border-left: 4px solid #8fb8ff;
+  border-left: 4px solid var(--blue);
   border-radius: 6px;
 }
-.wtemp { font-size: 2.4rem; font-weight: 600; line-height: 1; color: #8fb8ff; font-variant-numeric: tabular-nums; }
+.wtemp { font-size: 2.4rem; font-weight: 600; line-height: 1; color: var(--blue); font-variant-numeric: tabular-nums; }
 .wcond { font-size: 1.1rem; }
 .wrange { color: var(--dim); font-size: .95rem; margin-top: .15rem; }
 #search {
@@ -90,7 +102,7 @@ body::before {
   backdrop-filter: blur(14px);
 }
 #search::placeholder { color: var(--dim); }
-#search:focus { outline: 2px solid var(--ink); outline-offset: 2px; }
+#search:focus { outline: 2px solid var(--green); outline-offset: 2px; }
 .groups { display: grid; gap: 1.25rem; }
 .group {
   background: var(--panel);
@@ -134,16 +146,18 @@ body::before {
   place-items: center;
   font-size: .85rem;
   font-weight: 800;
-  color: #10131a;
+  color: var(--bg-dim);
   background: var(--c);
 }
+.ico.glyph { background: var(--bg1); font-size: 1rem; }
+.ico img.fav { filter: saturate(.7); }
 .ico img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border-radius: 5px;
-  background: #1b1e27;
+  background: var(--bg1);
   padding: 2px;
 }
 [hidden] { display: none !important; }
@@ -170,12 +184,14 @@ body::before {
 
 <script>
 // ---- EDIT HERE: add, remove, or reorder links ----
-// Each link is [label, url]. Each group has its own accent color.
+// Each link is [label, url, icon]. The icon is optional: an image path or URL
+// (like "icons/gmail.svg") or an emoji. Without one, the site's favicon is used.
+// Each group has its own accent color.
 const GROUPS = [
-  { name: "school", color: "#f5b94a", links: [
-    ["gmail", "https://mail.google.com/"],
-    ["google drive", "https://drive.google.com/"],
-    ["calendar", "https://calendar.google.com/"],
+  { name: "school", color: "#dbbc7f", links: [
+    ["gmail", "https://mail.google.com/", "icons/gmail.svg"],
+    ["google drive", "https://drive.google.com/", "icons/drive.svg"],
+    ["calendar", "https://calendar.google.com/", "icons/calendar.svg"],
     ["canvas", "https://ncssm.instructure.com/"],
     ["blackbaud", "https://ncssm.myschoolapp.com/app/"],
     ["desmos", "https://www.desmos.com/calculator/"],
@@ -183,7 +199,7 @@ const GROUPS = [
     ["thesaurus", "https://thesaurus.com/"],
     ["periodic", "https://ptable.com/"],
   ]},
-  { name: "personal", color: "#5fd0e6", links: [
+  { name: "personal", color: "#83c092", links: [
     ["youtube", "https://youtube.com/"],
     ["github", "https://github.com/"],
     ["prime video", "https://www.amazon.com/gp/video/storefront"],
@@ -207,19 +223,25 @@ for (const g of GROUPS) {
   h2.textContent = g.name;
   const ul = document.createElement("ul");
   ul.className = "links";
-  for (const [label, url] of g.links) {
+  for (const [label, url, icon] of g.links) {
     const host = new URL(url).hostname;
     const li = document.createElement("li");
     const a = document.createElement("a");
     a.href = url;
     const ico = document.createElement("span");
     ico.className = "ico";
-    ico.textContent = label[0];
-    const img = document.createElement("img");
-    img.alt = "";
-    img.src = "https://www.google.com/s2/favicons?domain=" + host + "&sz=64";
-    img.onerror = () => img.remove();
-    ico.append(img);
+    if (icon && !/[\/.]/.test(icon)) {
+      ico.classList.add("glyph");
+      ico.textContent = icon;
+    } else {
+      ico.textContent = label[0];
+      const img = document.createElement("img");
+      img.alt = "";
+      img.src = icon || "https://www.google.com/s2/favicons?domain=" + host + "&sz=64";
+      if (!icon) img.className = "fav";
+      img.onerror = () => img.remove();
+      ico.append(img);
+    }
     const span = document.createElement("span");
     span.textContent = label;
     a.append(ico, span);
